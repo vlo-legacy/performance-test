@@ -1,16 +1,14 @@
-FROM golang:1.24.3-alpine AS builder
-
+FROM golang:1.24 AS builder
 WORKDIR /app
-COPY go.mod* go.sum* ./
-RUN go mod tidy && go mod download
-
+COPY go.mod go.sum ./
+RUN go mod download
 COPY . .
-RUN go build -o main .
-
-FROM alpine:latest
-RUN apk --no-cache add ca-certificates
-WORKDIR /root/
-COPY --from=builder /app/main .
-
-EXPOSE 8080
-CMD ["./main"]
+RUN CGO_ENABLED=0 GOOS=linux go build -a -installsuffix cgo -o api ./cmd/api
+# The run stage
+FROM alpine:3
+WORKDIR /app
+ARG SERVICE_VERSION
+ENV SERVICE_VERSION=$SERVICE_VERSION
+COPY --from=builder /app/api .
+EXPOSE 4000
+CMD ["./api"]
