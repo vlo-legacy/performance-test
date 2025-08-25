@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"os"
 	"strconv"
 	"time"
 
@@ -44,17 +45,24 @@ func main() {
 	logger, _ := zap.NewProduction()
 	defer logger.Sync()
 
-	// Database connection - adjust these settings for your database
-	dbURL := "postgres://postgres:password@localhost:5432/search_svc_test?sslmode=disable"
-	db, err := sql.Open("postgres", dbURL)
+	// Database connection - read from environment variable
+	dbDSN := os.Getenv("DB_DSN")
+	if dbDSN == "" {
+		dbDSN = "postgres://postgres:password@localhost:5432/search_svc_test?sslmode=disable"
+	}
+	db, err := sql.Open("postgres", dbDSN)
 	if err != nil {
 		log.Fatal("Failed to connect to database:", err)
 	}
 	defer db.Close()
 
-	// Redis connection - adjust these settings for your Redis instance
+	// Redis connection - read from environment variable
+	redisAddr := os.Getenv("REDIS_ADDR")
+	if redisAddr == "" {
+		redisAddr = "localhost:6379"
+	}
 	rdb := redis.NewClient(&redis.Options{
-		Addr:     "localhost:6379",
+		Addr:     redisAddr,
 		Password: "",
 		DB:       0,
 	})

@@ -29,8 +29,8 @@ services:
       - postgres
       - redis
     environment:
-      - DB_URL=postgres://postgres:password@postgres:5432/search_svc_test?sslmode=disable
-      - REDIS_URL=redis:6379
+      - DB_DSN=postgres://postgres:password@postgres:5432/search_svc_test?sslmode=disable
+      - REDIS_ADDR=redis:6379
 
 volumes:
   postgres_data:
