@@ -91,8 +91,8 @@ func main() {
 		json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
 	})
 
-	logger.Info("Performance test server starting on :8080")
-	log.Fatal(http.ListenAndServe(":8080", r))
+	logger.Info("Performance test server starting on :8123")
+	log.Fatal(http.ListenAndServe(":8123", r))
 }
 
 func (app *App) getUserByPhoneSQL(w http.ResponseWriter, r *http.Request) {
